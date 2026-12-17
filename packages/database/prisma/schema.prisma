@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  COMPANY
+  ADMIN
+}
+
+enum WorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum JobType {
+  INTERNSHIP
+  FRESHER
+  PART_TIME
+}
+
+enum JobStatus {
+  PENDING_REVIEW
+  OPEN
+  CLOSED
+  REJECTED
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  REVIEWING
+  INTERVIEW
+  ACCEPTED
+  REJECTED
+}
+
+enum SkillRequirementType {
+  MUST_HAVE
+  NICE_TO_HAVE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  role         UserRole
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  studentProfile StudentProfile?
+  companyProfile CompanyProfile?
+}
+
+model StudentProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  studentCode  String?
+  major        String
+  academicYear Int
+  gpa          Float?
+  githubUrl    String?
+  portfolioUrl String?
+  bio          String?
+  updatedAt    DateTime @updatedAt
+
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills       StudentSkill[]
+  applications Application[]
+  savedJobs    SavedJob[]
+}
+
+model CompanyProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  companyName String
+  taxCode     String?
+  website     String?
+  address     String
+  size        String?
+  description String?
+  isVerified  Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobs Job[]
+}
+
+model SkillGroup {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  slug      String  @unique
+  sortOrder Int     @default(0)
+  skills    Skill[]
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  groupId     String
+  parentId    String?
+  aliases     String[] @default([])
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  group         SkillGroup     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  parent        Skill?         @relation("SkillHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children      Skill[]        @relation("SkillHierarchy")
+  studentSkills StudentSkill[]
+  jobSkills     JobSkill[]
+
+  @@index([groupId])
+  @@index([parentId])
+}
+
+model StudentSkill {
+  studentProfileId String
+  skillId          String
+  level            Int // 1: Cơ bản, 2: Đã làm đồ án, 3: Thành thạo
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  skill          Skill          @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([studentProfileId, skillId])
+  @@index([skillId])
+}
+
+model Job {
+  id               String    @id @default(cuid())
+  companyProfileId String
+  title            String
+  roleCategory     String
+  jobType          JobType   @default(INTERNSHIP)
+  workMode         WorkMode  @default(ONSITE)
+  location         String
+  allowanceText    String?
+  description      String
+  status           JobStatus @default(OPEN)
+  deadline         DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  companyProfile CompanyProfile @relation(fields: [companyProfileId], references: [id], onDelete: Cascade)
+  skills         JobSkill[]
+  applications   Application[]
+  savedBy        SavedJob[]
+
+  @@index([status])
+  @@index([companyProfileId])
+}
+
+model JobSkill {
+  jobId           String
+  skillId         String
+  requirementType SkillRequirementType
+  minLevel        Int // 1..3
+
+  job   Job   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, skillId])
+  @@index([skillId])
+}
+
+model Application {
+  id                 String            @id @default(cuid())
+  jobId              String
+  studentProfileId   String
+  status             ApplicationStatus @default(SUBMITTED)
+  coverNote          String?
+  matchScoreSnapshot Float?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  job            Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, studentProfileId])
+  @@index([studentProfileId])
+}
+
+model SavedJob {
+  studentProfileId String
+  jobId            String
+  createdAt        DateTime @default(now())
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  job            Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([studentProfileId, jobId])
+  @@index([studentProfileId])
+}

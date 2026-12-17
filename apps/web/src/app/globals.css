@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #f7f7f7;
+    color: #121212;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.itviec-gradient {
+  background: linear-gradient(270deg, #54151c 0%, #121212 58%);
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background-color: #ffffff !important;
+  }
+}
