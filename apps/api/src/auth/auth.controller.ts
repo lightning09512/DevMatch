@@ -31,6 +31,11 @@ export class AuthController {
     return this.authService.login(body);
   }
 
+  @Post('google')
+  googleLogin(@Body() body: { credential?: string }) {
+    return this.authService.loginWithGoogle(body?.credential ?? '');
+  }
+
   @ApiBearerAuth()
   @UseGuards(AuthGuard('jwt'))
   @Get('me')

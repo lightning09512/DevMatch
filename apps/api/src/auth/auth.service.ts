@@ -96,4 +96,82 @@ export class AuthService {
       },
     };
   }
+
+  async loginWithGoogle(credential: string) {
+    if (!credential) {
+      throw new UnauthorizedException('Thiếu Google credential');
+    }
+
+    const res = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
+    );
+    if (!res.ok) {
+      throw new UnauthorizedException('Token Google không hợp lệ');
+    }
+
+    const payload = (await res.json()) as {
+      email?: string;
+      email_verified?: string;
+      name?: string;
+      aud?: string;
+    };
+
+    const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+    if (expectedClientId && payload.aud !== expectedClientId) {
+      throw new UnauthorizedException('Google Client ID không khớp');
+    }
+
+    if (!payload.email || payload.email_verified !== 'true') {
+      throw new UnauthorizedException('Email Google chưa được xác minh');
+    }
+
+    let user = await this.prisma.client.user.findUnique({
+      where: { email: payload.email },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: true,
+        isActive: true,
+      },
+    });
+
+    if (!user) {
+      user = await this.prisma.client.user.create({
+        data: {
+          email: payload.email,
+          passwordHash: hashPassword(randomBytes(24).toString('hex')),
+          fullName: payload.name || payload.email.split('@')[0] || 'Google User',
+          role: 'STUDENT',
+        },
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          role: true,
+          isActive: true,
+        },
+      });
+    }
+
+    if (!user.isActive) {
+      throw new UnauthorizedException('Tài khoản đã bị vô hiệu hóa');
+    }
+
+    const accessToken = await this.jwtService.signAsync({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    });
+
+    return {
+      accessToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role,
+      },
+    };
+  }
 }
