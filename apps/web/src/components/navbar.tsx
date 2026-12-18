@@ -39,15 +39,18 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, [alertsOpen]);
 
-  const navLinkClass = (href: string) =>
-    `px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-      pathname === href
-        ? 'text-white bg-white/10'
+  const navLinkClass = (href: string) => {
+    const isActive =
+      pathname === href || (href !== '/' && pathname.startsWith(href));
+    return `px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+      isActive
+        ? 'text-white bg-white/15 shadow-xs'
         : 'text-neutral-300 hover:text-white hover:bg-white/5'
     }`;
+  };
 
   return (
-    <header className="itviec-gradient sticky top-0 z-40 border-b border-white/10">
+    <header className="itviec-gradient sticky top-0 z-40 border-b border-white/10 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         <div className="flex items-center gap-6">
           <button

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { Building2, GraduationCap, ShieldCheck } from 'lucide-react';
 import { UserRole } from '@repo/shared';
 import { useAuth } from '@/components/auth-provider';
 import { ApiError, apiFetch } from '@/lib/api';
@@ -97,37 +98,52 @@ export default function LoginPage() {
         <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
           Điền nhanh tài khoản demo
         </p>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setEmail('23110113@student.hcmute.edu.vn');
-              setPassword('Student@123456');
-            }}
-            className="rounded border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-xs font-medium text-neutral-700 hover:border-[#ED1B2F] hover:text-[#ED1B2F]"
-          >
-            Sinh viên
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setEmail('hr@techviet.vn');
-              setPassword('Company@123456');
-            }}
-            className="rounded border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-xs font-medium text-neutral-700 hover:border-[#ED1B2F] hover:text-[#ED1B2F]"
-          >
-            Doanh nghiệp
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setEmail('admin@hcmute.edu.vn');
-              setPassword('Admin@123456');
-            }}
-            className="rounded border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-xs font-medium text-neutral-700 hover:border-[#ED1B2F] hover:text-[#ED1B2F]"
-          >
-            Quản trị
-          </button>
+        <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+          {[
+            {
+              label: 'Sinh viên',
+              sub: 'Ứng viên',
+              email: '23110113@student.hcmute.edu.vn',
+              pass: 'Student@123456',
+              Icon: GraduationCap,
+            },
+            {
+              label: 'Doanh nghiệp',
+              sub: 'Nhà tuyển dụng',
+              email: 'hr@techviet.vn',
+              pass: 'Company@123456',
+              Icon: Building2,
+            },
+            {
+              label: 'Quản trị',
+              sub: 'Admin',
+              email: 'admin@hcmute.edu.vn',
+              pass: 'Admin@123456',
+              Icon: ShieldCheck,
+            },
+          ].map((role) => {
+            const active = email === role.email;
+            const Icon = role.Icon;
+            return (
+              <button
+                key={role.email}
+                type="button"
+                onClick={() => {
+                  setEmail(role.email);
+                  setPassword(role.pass);
+                }}
+                className={`flex flex-col items-center gap-1 rounded-lg border px-2 py-2.5 text-center transition-all ${
+                  active
+                    ? 'border-[#ED1B2F] bg-[#FFF8F8] text-[#ED1B2F] shadow-xs'
+                    : 'border-neutral-200 bg-neutral-50/80 text-neutral-700 hover:border-[#ED1B2F]/60 hover:bg-white hover:text-[#ED1B2F]'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="text-xs font-semibold leading-tight">{role.label}</span>
+                <span className="text-[10px] text-neutral-500">{role.sub}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

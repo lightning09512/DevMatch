@@ -29,12 +29,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
+    document.cookie = `${TOKEN_STORAGE_KEY}=; path=/; max-age=0; SameSite=Lax`;
     setToken(null);
     setUser(null);
   }, []);
 
   const setSession = useCallback((nextToken: string, nextUser: AuthUserDto) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, nextToken);
+    document.cookie = `${TOKEN_STORAGE_KEY}=${encodeURIComponent(nextToken)}; path=/; max-age=604800; SameSite=Lax`;
     setToken(nextToken);
     setUser(nextUser);
   }, []);

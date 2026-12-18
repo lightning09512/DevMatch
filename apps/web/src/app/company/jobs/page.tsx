@@ -41,6 +41,8 @@ export default function CompanyJobsPage() {
   const [pickSkillId, setPickSkillId] = useState('');
   const [extractingSkills, setExtractingSkills] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [jobSearch, setJobSearch] = useState('');
+  const [jobStatusFilter, setJobStatusFilter] = useState<string>('ALL');
 
   async function loadAll(authToken: string) {
     setLoading(true);
@@ -280,6 +282,32 @@ export default function CompanyJobsPage() {
         </div>
       )}
 
+      {/* Thống kê nhanh */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <p className="text-xs font-medium text-slate-500">Tổng tin tuyển dụng</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900">{jobs.length}</p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <p className="text-xs font-medium text-slate-500">Đang mở (OPEN)</p>
+          <p className="mt-1 text-2xl font-bold text-emerald-600">
+            {jobs.filter((j) => j.status === JobStatus.OPEN).length}
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <p className="text-xs font-medium text-slate-500">Chờ duyệt / Đóng</p>
+          <p className="mt-1 text-2xl font-bold text-amber-600">
+            {jobs.filter((j) => j.status !== JobStatus.OPEN).length}
+          </p>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <p className="text-xs font-medium text-slate-500">Tổng đơn ứng tuyển</p>
+          <p className="mt-1 text-2xl font-bold text-blue-600">
+            {jobs.reduce((sum, j) => sum + (j._count?.applications ?? 0), 0)}
+          </p>
+        </div>
+      </div>
+
       {showForm && (
         <form
           onSubmit={handleCreateJob}
@@ -477,13 +505,54 @@ export default function CompanyJobsPage() {
         </form>
       )}
 
+      {/* Tìm kiếm & lọc trạng thái */}
+      {jobs.length > 0 && (
+        <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+          <input
+            type="text"
+            value={jobSearch}
+            onChange={(e) => setJobSearch(e.target.value)}
+            placeholder="Tìm theo tiêu đề, vị trí hoặc địa điểm..."
+            className="w-full rounded-md border border-slate-200 px-3 py-1.5 text-sm outline-none focus:border-[#ED1B2F] sm:max-w-xs"
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {['ALL', JobStatus.OPEN, JobStatus.PENDING_REVIEW, JobStatus.CLOSED].map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setJobStatusFilter(st)}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  jobStatusFilter === st
+                    ? 'bg-[#ED1B2F] text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {st === 'ALL' ? 'Tất cả' : st}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {jobs.length === 0 ? (
         <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
           Chưa có tin tuyển dụng nào. Hãy bấm &ldquo;Đăng tin mới&rdquo; để bắt đầu.
         </div>
       ) : (
         <div className="grid gap-4">
-          {jobs.map((job) => (
+          {jobs
+            .filter((job) => {
+              const matchesStatus =
+                jobStatusFilter === 'ALL' || job.status === jobStatusFilter;
+              const q = jobSearch.trim().toLowerCase();
+              const matchesSearch =
+                !q ||
+                job.title.toLowerCase().includes(q) ||
+                job.roleCategory.toLowerCase().includes(q) ||
+                job.location.toLowerCase().includes(q);
+              return matchesStatus && matchesSearch;
+            })
+            .map((job) => (
             <div
               key={job.id}
               className="flex flex-col justify-between gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:flex-row sm:items-center"

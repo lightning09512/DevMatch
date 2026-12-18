@@ -41,6 +41,8 @@ export default function AdminDashboardPage() {
   const [parentId, setParentId] = useState('');
   const [aliasesText, setAliasesText] = useState('');
   const [saving, setSaving] = useState(false);
+  const [companySearch, setCompanySearch] = useState('');
+  const [companyVerifyFilter, setCompanyVerifyFilter] = useState<'ALL' | 'VERIFIED' | 'UNVERIFIED'>('ALL');
 
   async function loadAll(authToken: string) {
     setLoading(true);
@@ -346,8 +348,48 @@ export default function AdminDashboardPage() {
           <h2 className="text-base font-bold text-[#121212]">
             Quản lý xác thực doanh nghiệp ({companies.length})
           </h2>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <input
+              type="text"
+              value={companySearch}
+              onChange={(e) => setCompanySearch(e.target.value)}
+              placeholder="Tìm tên doanh nghiệp..."
+              className="w-full rounded-md border border-neutral-200 px-3 py-1.5 text-xs outline-none focus:border-[#ED1B2F] sm:max-w-[200px]"
+            />
+            <div className="flex gap-1">
+              {(
+                [
+                  { id: 'ALL', label: 'Tất cả' },
+                  { id: 'VERIFIED', label: 'Đã xác minh' },
+                  { id: 'UNVERIFIED', label: 'Chờ duyệt' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setCompanyVerifyFilter(tab.id)}
+                  className={`rounded px-2 py-1 text-xs font-medium transition-colors ${
+                    companyVerifyFilter === tab.id
+                      ? 'bg-[#ED1B2F] text-white'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="mt-3 space-y-2.5">
-            {companies.map((c) => (
+            {companies
+              .filter((c) => {
+                const matchesVerify =
+                  companyVerifyFilter === 'ALL' ||
+                  (companyVerifyFilter === 'VERIFIED' ? c.isVerified : !c.isVerified);
+                const q = companySearch.trim().toLowerCase();
+                const matchesSearch = !q || c.companyName.toLowerCase().includes(q);
+                return matchesVerify && matchesSearch;
+              })
+              .map((c) => (
               <div
                 key={c.id}
                 className="flex items-center justify-between gap-3 rounded border border-neutral-200 px-3 py-2.5 text-sm"

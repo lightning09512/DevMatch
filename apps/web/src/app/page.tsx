@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { getCompanyLogo } from '@/lib/company-logos';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
@@ -592,83 +593,6 @@ export default function HomePage() {
 
       {/* Main Content */}
       <div className="mx-auto max-w-7xl px-4 py-6 space-y-5">
-        {/* Promotional Banners */}
-        <section className="grid gap-4 md:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => setSelectedJobType('INTERNSHIP')}
-            className="group relative h-36 overflow-hidden rounded-lg border border-neutral-200 bg-[#121212] text-left shadow-sm"
-          >
-            <img
-              src="/banners/banner-internship.jpg"
-              alt="Mùa Thực Tập CNTT 2027"
-              className="h-full w-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#121212]/90 via-[#121212]/55 to-transparent p-4 flex flex-col justify-between">
-              <span className="w-fit rounded bg-[#ED1B2F] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                Thực tập 2027
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-white">
-                  Kết nối Thực tập CNTT
-                </h3>
-                <p className="mt-0.5 text-xs text-neutral-200">
-                  Khám phá ngay các vị trí Intern mới nhất →
-                </p>
-              </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowSkillPicker(true)}
-            className="group relative h-36 overflow-hidden rounded-lg border border-neutral-200 bg-white text-left shadow-sm"
-          >
-            <img
-              src="/banners/banner-skill-matching.jpg"
-              alt="Phân tích khớp kỹ năng & Skill Gap"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/75 to-transparent p-4 flex flex-col justify-between">
-              <span className="w-fit rounded bg-[#00B14F] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                Smart Matching
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-[#121212]">
-                  Phân tích kỹ năng thiếu
-                </h3>
-                <p className="mt-0.5 text-xs text-neutral-700">
-                  Tick chọn kỹ năng để đo độ phù hợp →
-                </p>
-              </div>
-            </div>
-          </button>
-
-          <Link
-            href="/company/jobs"
-            className="group relative h-36 overflow-hidden rounded-lg border border-neutral-200 bg-[#18181B] text-left shadow-sm"
-          >
-            <img
-              src="/banners/banner-employer.jpg"
-              alt="Dành cho Doanh nghiệp tuyển dụng IT"
-              className="h-full w-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#18181B]/90 via-[#18181B]/55 to-transparent p-4 flex flex-col justify-between">
-              <span className="w-fit rounded bg-[#FF9119] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                Doanh nghiệp
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-white">
-                  Tìm ứng viên IT phù hợp
-                </h3>
-                <p className="mt-0.5 text-xs text-neutral-200">
-                  Đăng tin theo bộ chuẩn kỹ năng →
-                </p>
-              </div>
-            </div>
-          </Link>
-        </section>
-
         {/* Top Employers Strip (kiểu ITviec) */}
         {topCompanies.length > 0 && (
           <section className="rounded-lg border border-neutral-200 bg-white p-4">
@@ -702,8 +626,16 @@ export default function HomePage() {
                         : 'border-neutral-200 bg-neutral-50/70 hover:border-neutral-300 hover:bg-white'
                     }`}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-neutral-200 bg-white text-xs font-bold text-neutral-800">
-                      {companyInitials(comp.name)}
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded border border-neutral-200 bg-white text-xs font-bold text-neutral-800">
+                      {getCompanyLogo(comp.name) ? (
+                        <img
+                          src={getCompanyLogo(comp.name)!}
+                          alt={comp.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        companyInitials(comp.name)
+                      )}
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-[#121212]">
@@ -935,8 +867,16 @@ export default function HomePage() {
                     </h2>
 
                     <div className="mt-2.5 flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-neutral-200 bg-white text-xs font-bold text-neutral-700">
-                        {companyInitials(job.companyProfile.companyName)}
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded border border-neutral-200 bg-white text-xs font-bold text-neutral-700">
+                        {getCompanyLogo(job.companyProfile.companyName) ? (
+                          <img
+                            src={getCompanyLogo(job.companyProfile.companyName)!}
+                            alt={job.companyProfile.companyName}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          companyInitials(job.companyProfile.companyName)
+                        )}
                       </div>
                       <span className="text-sm font-medium text-neutral-700">
                         {job.companyProfile.companyName}
@@ -1014,8 +954,16 @@ export default function HomePage() {
             {selectedItem && (
               <div className="rounded-lg border border-neutral-200 bg-white p-6 shadow-sm lg:sticky lg:top-20 lg:col-span-7">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-base font-bold text-neutral-800">
-                    {companyInitials(selectedItem.job.companyProfile.companyName)}
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 text-base font-bold text-neutral-800">
+                    {getCompanyLogo(selectedItem.job.companyProfile.companyName) ? (
+                      <img
+                        src={getCompanyLogo(selectedItem.job.companyProfile.companyName)!}
+                        alt={selectedItem.job.companyProfile.companyName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      companyInitials(selectedItem.job.companyProfile.companyName)
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
