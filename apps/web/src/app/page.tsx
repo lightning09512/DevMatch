@@ -1137,10 +1137,12 @@ export default function HomePage() {
                           )}
                           <div className="min-w-0">
                             <p className="font-semibold text-[#121212]">
-                              {d.skillName}{' '}
-                              <span className="font-normal text-neutral-500">
-                                ({d.requirementType === SkillRequirementType.MUST_HAVE ? 'Bắt buộc' : 'Ưu tiên'})
-                              </span>
+                              {d.skillName}
+                              {d.requirementType !== SkillRequirementType.MUST_HAVE && (
+                                <span className="ml-1 font-normal text-neutral-500">
+                                  (Ưu tiên)
+                                </span>
+                              )}
                             </p>
                             <p className="text-neutral-600">
                               {d.category === 'EXACT' && 'Đạt yêu cầu'}
@@ -1182,9 +1184,6 @@ export default function HomePage() {
                         }`}
                       >
                         {js.skill.name} · {LEVEL_LABELS[js.minLevel] ?? `Mức ${js.minLevel}`}
-                        {js.requirementType === SkillRequirementType.MUST_HAVE
-                          ? ' (Bắt buộc)'
-                          : ''}
                       </span>
                     ))}
                   </div>

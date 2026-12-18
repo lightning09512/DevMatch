@@ -148,6 +148,6 @@ export interface AdminStatsDto {
 
 export const LEVEL_LABELS: Record<number, string> = {
   1: 'Cơ bản',
-  2: 'Đã làm đồ án',
+  2: 'Khá',
   3: 'Thành thạo',
 };
